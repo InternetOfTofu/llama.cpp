@@ -75,7 +75,7 @@ static __global__ void ssm_conv_long_token_f32(const float * __restrict__ src0, 
     constexpr int total_elems = split_d_inner * load_cols;
     int row = tid / load_cols;
     int col = tid % load_cols;
-#pragma unroll
+#pragma unroll 8
     for (int idx = tid; idx < total_elems; idx += split_d_inner) {
         if (row < (int)split_d_inner) {
             smem[row * n_cols + col] = x_block[row * stride_x + col];
@@ -89,7 +89,7 @@ static __global__ void ssm_conv_long_token_f32(const float * __restrict__ src0, 
 
     // Load weights into registers (done once, small)
     float w[d_conv] = { 0.0f };
-#pragma unroll
+#pragma unroll 8
     for (size_t j = 0; j < d_conv; j++) {
         w[j] = w_block[tid * stride_w + j];
     }
@@ -97,7 +97,7 @@ static __global__ void ssm_conv_long_token_f32(const float * __restrict__ src0, 
     // Compute from shared memory
     for (int64_t i = 0; i < local_n_t; i++) {
         float sumf = 0.0f;
-#pragma unroll
+#pragma unroll 8
         for (size_t j = 0; j < d_conv; j++) {
             sumf += smem[tid * n_cols + i + j] * w[j];
         }
